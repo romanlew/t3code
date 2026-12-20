@@ -210,6 +210,10 @@ export const makeLazyProviderTextGeneration = Effect.fn("ProviderTextGeneration.
       );
 
     return {
+      screenInstructions: (input) =>
+        Effect.flatMap(resolve("screenInstructions"), (service) =>
+          service.screenInstructions(input),
+        ),
       generateTranscriptionPostProcessing: (input) =>
         Effect.flatMap(resolve("generateTranscriptionPostProcessing"), (service) =>
           service.generateTranscriptionPostProcessing(input),

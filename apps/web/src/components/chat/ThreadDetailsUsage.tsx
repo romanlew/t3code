@@ -5,6 +5,7 @@ import {
   type ProviderInstanceId,
   type ServerProvider,
   type ServerProviderUsageWindow,
+  type ThreadId,
   type UsageLimitSourceSnapshots,
 } from "@t3tools/contracts";
 import {
@@ -16,17 +17,27 @@ import {
   remainingPercent,
   usageLimitDisplayPercent,
 } from "@t3tools/shared/usageLimits";
+import { formatTokens } from "@t3tools/shared/usageFormat";
 import { formatDuration, limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
 import { groupBy } from "effect/Array";
 import * as Schema from "effect/Schema";
 import { msg, part, plural, useGT, useMessages } from "gt-react";
-import { ChevronDownIcon, TrendingUpIcon } from "lucide-react";
-import { useRef, useState, type ReactNode, type RefObject } from "react";
+import { ChevronDownIcon, ChevronUpIcon, KeyRoundIcon, TrendingUpIcon } from "lucide-react";
+import {
+  cloneElement,
+  useRef,
+  type ComponentProps,
+  useState,
+  type ReactElement,
+  type ReactNode,
+  type RefObject,
+} from "react";
 
 import { useLocalStorage } from "../../hooks/useLocalStorage";
 import { useClientSettings, usePrimarySettings } from "../../hooks/useSettings";
 import { useNowMinute } from "../../hooks/useNowMinute";
+import { useEnvironmentQuery } from "../../state/query";
 import { EMPTY_SERVER_PROVIDERS, serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import type { ContextWindowSnapshot } from "@t3tools/client-runtime/state/context-window";
@@ -35,6 +46,8 @@ import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { formatContextWindowTokens } from "../../lib/contextWindow";
 import { cn } from "../../lib/utils";
 import { formatUpcomingTimestamp } from "../../timestampFormat";
+import { ContextCompositionBar, ContextLegend } from "../contextAudit/ContextComposition";
+import { useSecretOrigin } from "../contextAudit/SecretFinding";
 import { providerClients } from "../settings/providerDriverMeta";
 import { Button } from "../ui/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
@@ -345,8 +358,153 @@ function UsageAccessRow({
   );
 }
 
-/** The thread's context window. The bar fills as context is used; the tick marks auto-compaction. */
-export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowSnapshot }) {
+const PANEL_SECRET_ROWS = 3;
+
+/**
+ * The thread's context window, by what fills it when the agent reports that, and the secrets
+ * found in its tool output. Each part opens the full analysis.
+ */
+export function ThreadDetailsContext({
+  usage,
+  audit,
+  showContext,
+  showSecrets,
+}: {
+  readonly usage: ContextWindowSnapshot | null;
+  /** The saved thread to analyze. Null for a draft, which has nothing to scan. */
+  readonly audit: { readonly environmentId: EnvironmentId; readonly threadId: ThreadId } | null;
+  readonly showContext: boolean;
+  readonly showSecrets: boolean;
+}) {
+  const gt = useGT();
+  const locale = useFormattingLocale();
+  const origin = useSecretOrigin();
+  const [expanded, setExpanded] = useState(false);
+  const scan = useEnvironmentQuery(
+    audit === null || (!showContext && !showSecrets)
+      ? null
+      : serverEnvironment.contextAudit({
+          environmentId: audit.environmentId,
+          // Asking the agent what it loaded costs a round trip, so only when it is shown.
+          input: showContext
+            ? { threadId: audit.threadId }
+            : { threadId: audit.threadId, secretsOnly: true },
+        }),
+  );
+  const thread = scan.data?.threads[0];
+  const loaded = showContext ? (thread?.loaded ?? null) : null;
+  const secrets = showSecrets ? (thread?.secrets ?? []) : [];
+  const secretCount = showSecrets ? (thread?.secretCount ?? 0) : 0;
+  const link =
+    audit === null ? null : (
+      <Link to="/context" search={{ environment: audit.environmentId, thread: audit.threadId }} />
+    );
+  const opens = link === null ? undefined : { link, hint: gt`Analyze context` };
+  const linkRowClass =
+    "flex min-w-0 items-center gap-2 rounded-lg px-2.5 outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring dark:hover:bg-white/[0.08]";
+  return (
+    <ThreadDetailsSection
+      headingId="thread-details-context-heading"
+      title={gt`Context window`}
+      showHeading={false}
+      data-thread-details-compact-rows
+    >
+      <div className="flex flex-col text-xs">
+        {loaded !== null && link !== null ? (
+          <>
+            {cloneElement(
+              link,
+              {
+                className: cn(linkRowClass, "flex-col items-stretch gap-1.5 py-1.5"),
+                "aria-label": gt`Context: ${{ used: formatTokens(loaded.totalTokens, locale) }} of ${{ max: formatTokens(loaded.maxTokens, locale) }} tokens. Analyze context`,
+              },
+              <>
+                <span className="flex items-baseline gap-3">
+                  <span className="text-muted-foreground">
+                    {gt({ context: "context window row label" })`Context`}
+                  </span>
+                  <span className="ms-auto font-medium text-foreground/80 tabular-nums">
+                    {formatTokens(loaded.totalTokens, locale)} /{" "}
+                    {formatTokens(loaded.maxTokens, locale)}
+                  </span>
+                </span>
+                <ContextCompositionBar loaded={loaded} className="h-1.5" />
+              </>,
+            )}
+            {expanded ? (
+              <div className="space-y-2 px-2.5 pt-1.5 pb-1">
+                <ContextLegend loaded={loaded} />
+                <p className="text-muted-foreground">
+                  {gt`${{ files: loaded.instructionFiles.length }} instruction files · ${{ servers: new Set(loaded.mcpTools.map((tool) => tool.server)).size }} MCP servers · ${{ skills: loaded.skills.length }} skills · ${{ agents: loaded.agents.length }} agents`}
+                </p>
+              </div>
+            ) : null}
+            <ThreadDetailsControl
+              size="sm"
+              variant="ghost"
+              tone="muted"
+              aria-expanded={expanded}
+              onClick={() => setExpanded(!expanded)}
+              className="h-7 w-full active:scale-100"
+            >
+              {expanded ? (
+                <ChevronUpIcon aria-hidden className="size-4" />
+              ) : (
+                <ChevronDownIcon aria-hidden className="size-4" />
+              )}
+              {expanded ? gt`Less` : gt`More`}
+            </ThreadDetailsControl>
+          </>
+        ) : showContext && usage !== null ? (
+          <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3">
+            <ContextWindowRow usage={usage} opens={opens} />
+          </div>
+        ) : null}
+        {secretCount > 0 && link !== null ? (
+          <div className="pt-1.5">
+            <h4 className="flex items-center gap-2 px-2.5 pb-0.5 text-2xs font-medium text-muted-foreground">
+              {gt`Secrets in this thread's tool output`}
+              <span className="ms-auto text-error-foreground tabular-nums">{secretCount}</span>
+            </h4>
+            <ul>
+              {secrets.slice(0, PANEL_SECRET_ROWS).map((secret) => (
+                <li key={`${secret.itemId}:${secret.rule}:${secret.preview}`}>
+                  {cloneElement(
+                    link,
+                    { className: cn(linkRowClass, "h-7") },
+                    <>
+                      <KeyRoundIcon aria-hidden className="size-3.5 shrink-0 text-error" />
+                      <span className="shrink-0 text-foreground/80">{secret.label}</span>
+                      <span className="min-w-0 truncate text-muted-foreground">
+                        {origin(secret)}
+                      </span>
+                    </>,
+                  )}
+                </li>
+              ))}
+            </ul>
+            {secretCount > PANEL_SECRET_ROWS
+              ? cloneElement(
+                  link,
+                  { className: cn(linkRowClass, "h-7 text-muted-foreground") },
+                  gt`${{ count: secretCount - PANEL_SECRET_ROWS }} more`,
+                )
+              : null}
+          </div>
+        ) : null}
+      </div>
+    </ThreadDetailsSection>
+  );
+}
+
+/** The bar fills as context is used; the tick marks auto-compaction. */
+function ContextWindowRow({
+  usage,
+  opens,
+}: {
+  readonly usage: ContextWindowSnapshot;
+  readonly opens: ComponentProps<typeof UsageRow>["opens"];
+}) {
   const maxTokens = usage.maxTokens != null && usage.maxTokens > 0 ? usage.maxTokens : null;
   const used =
     maxTokens !== null && usage.usedPercentage !== null
@@ -363,59 +521,51 @@ export function ThreadDetailsContext({ usage }: { readonly usage: ContextWindowS
   const locale = useFormattingLocale();
   const usedTokens = formatContextWindowTokens(usage.usedTokens, locale);
   return (
-    <ThreadDetailsSection
-      headingId="thread-details-context-heading"
-      title={gt`Context window`}
-      showHeading={false}
-      data-thread-details-compact-rows
-    >
-      <div className="grid grid-cols-[auto_minmax(3rem,1fr)_auto] gap-x-3 text-xs">
-        <UsageRow
-          label={gt({ context: "context window row label" })`Context`}
-          fill={used}
-          tone={used === null ? null : used >= 90 ? "error" : used >= 80 ? "warning" : null}
-          tick={tick}
-          muted
-          value={
-            maxTokens !== null
-              ? `${usedTokens} / ${formatContextWindowTokens(maxTokens, locale)}`
-              : usedTokens
-          }
-          ariaValue={used !== null ? gt`${{ used }}% used` : gt`${{ usedTokens }} tokens used`}
-          tooltip={
-            <>
-              <span className="text-foreground">
-                {used !== null
-                  ? gt`Context: ${{ used }}% used`
-                  : gt`Context: ${{ usedTokens }} tokens used`}
-              </span>
-              {maxTokens !== null ? (
-                <span className="text-muted-foreground">
-                  {gt`${{ used: usage.usedTokens.toLocaleString(locale) }} of ${{ max: maxTokens.toLocaleString(locale) }} tokens`}
-                </span>
-              ) : null}
-              {inputTokens !== null ? (
-                <span className="text-muted-foreground">
-                  {cachedInputTokens !== null && cachedInputTokens > 0
-                    ? gt`Input: ${{ tokens: inputTokens.toLocaleString(locale) }}, ${{ cached: cachedInputTokens.toLocaleString(locale) }} cached`
-                    : gt`Input: ${{ tokens: inputTokens.toLocaleString(locale) }}`}
-                </span>
-              ) : null}
-              {outputTokens !== null ? (
-                <span className="text-muted-foreground">
-                  {gt`Output: ${{ tokens: outputTokens.toLocaleString(locale) }}`}
-                </span>
-              ) : null}
-              {threshold !== null && threshold > 0 ? (
-                <span className="text-muted-foreground">
-                  {formatContextWindowCompactionMessage(threshold, m, locale)}
-                </span>
-              ) : null}
-            </>
-          }
-        />
-      </div>
-    </ThreadDetailsSection>
+    <UsageRow
+      label={gt({ context: "context window row label" })`Context`}
+      fill={used}
+      tone={used === null ? null : used >= 90 ? "error" : used >= 80 ? "warning" : null}
+      tick={tick}
+      muted
+      {...(opens ? { opens } : {})}
+      value={
+        maxTokens !== null
+          ? `${usedTokens} / ${formatContextWindowTokens(maxTokens, locale)}`
+          : usedTokens
+      }
+      ariaValue={used !== null ? gt`${{ used }}% used` : gt`${{ usedTokens }} tokens used`}
+      tooltip={
+        <>
+          <span className="text-foreground">
+            {used !== null
+              ? gt`Context: ${{ used }}% used`
+              : gt`Context: ${{ usedTokens }} tokens used`}
+          </span>
+          {maxTokens !== null ? (
+            <span className="text-muted-foreground">
+              {gt`${{ used: usage.usedTokens.toLocaleString(locale) }} of ${{ max: maxTokens.toLocaleString(locale) }} tokens`}
+            </span>
+          ) : null}
+          {inputTokens !== null ? (
+            <span className="text-muted-foreground">
+              {cachedInputTokens !== null && cachedInputTokens > 0
+                ? gt`Input: ${{ tokens: inputTokens.toLocaleString(locale) }}, ${{ cached: cachedInputTokens.toLocaleString(locale) }} cached`
+                : gt`Input: ${{ tokens: inputTokens.toLocaleString(locale) }}`}
+            </span>
+          ) : null}
+          {outputTokens !== null ? (
+            <span className="text-muted-foreground">
+              {gt`Output: ${{ tokens: outputTokens.toLocaleString(locale) }}`}
+            </span>
+          ) : null}
+          {threshold !== null && threshold > 0 ? (
+            <span className="text-muted-foreground">
+              {formatContextWindowCompactionMessage(threshold, m, locale)}
+            </span>
+          ) : null}
+        </>
+      }
+    />
   );
 }
 
@@ -600,6 +750,7 @@ export function UsageRow({
   tooltip,
   muted = false,
   opensUsage = false,
+  opens,
 }: {
   readonly label: string;
   /** Bar fill from 0 to 100. Null hides the bar. */
@@ -614,14 +765,17 @@ export function UsageRow({
   readonly tooltip: ReactNode;
   readonly muted?: boolean;
   readonly opensUsage?: boolean;
+  /** A link the whole row follows instead of the usage page, with the hint its tooltip ends on. */
+  readonly opens?: { readonly link: ReactElement; readonly hint: string };
 }) {
   const gt = useGT();
+  const linked = opensUsage || opens !== undefined;
   // A description is only read on focus, so NVDA browse mode would skip these details.
   const rowProps = {
     "aria-label": [gt`${{ label }}: ${{ value: ariaValue }}`, ...description].join(". "),
     className: cn(
       "col-span-3 grid h-6 grid-cols-subgrid items-center rounded-lg px-2.5 outline-none hover:bg-black/[0.035] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring data-popup-open:bg-black/[0.035] dark:hover:bg-white/[0.08] dark:data-popup-open:bg-white/[0.08]",
-      opensUsage
+      linked
         ? "group cursor-pointer active:bg-black/[0.06] dark:active:bg-white/[0.12]"
         : "cursor-default",
     ),
@@ -630,7 +784,9 @@ export function UsageRow({
     <Tooltip>
       <TooltipTrigger
         render={
-          opensUsage ? (
+          opens ? (
+            cloneElement(opens.link, rowProps)
+          ) : opensUsage ? (
             <Link to="/usage" onClick={openUsageLimits} {...rowProps} />
           ) : (
             <div tabIndex={0} {...rowProps} />
@@ -688,7 +844,9 @@ export function UsageRow({
       <TooltipPopup side="left" sideOffset={16}>
         <div className="flex flex-col gap-0.5">
           {tooltip}
-          {opensUsage ? <span className="text-muted-foreground">{gt`Open usage`}</span> : null}
+          {linked ? (
+            <span className="text-muted-foreground">{opens?.hint ?? gt`Open usage`}</span>
+          ) : null}
         </div>
       </TooltipPopup>
     </Tooltip>

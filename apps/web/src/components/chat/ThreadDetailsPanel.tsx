@@ -349,9 +349,20 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               cwd={props.gitCwd}
             />
           ) : null,
+          // The secrets alert is its own item, so it shows with the Context window item turned off.
           context:
-            visible.context && props.usage.contextWindow ? (
-              <ThreadDetailsContext usage={props.usage.contextWindow} />
+            (visible.context && (props.usage.contextWindow || props.isServerThread)) ||
+            (visible.secrets && props.isServerThread) ? (
+              <ThreadDetailsContext
+                usage={props.usage.contextWindow}
+                showContext={visible.context}
+                showSecrets={visible.secrets}
+                audit={
+                  props.isServerThread
+                    ? { environmentId: props.environmentId, threadId: props.threadId }
+                    : null
+                }
+              />
             ) : null,
           machineLoad: visible.machineLoad ? (
             <ThreadDetailsMachineLoad environmentId={props.environmentId} />

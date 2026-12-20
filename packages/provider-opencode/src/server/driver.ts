@@ -244,6 +244,11 @@ function selectOpenCodeRuntimeTextGeneration(
         v1: v1.generateReviewGuide(input),
         v2: v2.generateReviewGuide(input),
       }),
+    screenInstructions: (input) =>
+      byOpenCodeRuntime(resolve, {
+        v1: v1.screenInstructions(input),
+        v2: v2.screenInstructions(input),
+      }),
     generateTranscriptionPostProcessing: (input) =>
       byOpenCodeRuntime(resolve, {
         v1: v1.generateTranscriptionPostProcessing(input),

@@ -7,6 +7,7 @@ import {
 } from "@t3tools/shared/toolOutput";
 import { makeProviderTextDeltaCoalescer } from "./ProviderTextDeltaCoalescer.ts";
 import { offerablePromptSuggestion } from "@t3tools/provider-core/server/promptSuggestion";
+import { claudeLoadedContext } from "./claudeLoadedContext.ts";
 import { claudeTaskOutputRoot, tailClaudeTaskOutput } from "./ClaudeTaskOutputTail.ts";
 import {
   commandDescription,
@@ -2291,6 +2292,10 @@ export const makeClaudeQueryRunner = (
             Effect.orElseSucceed(() => false),
           ),
         ),
+        contextUsage: Effect.tryPromise({
+          try: () => queryRuntime.getContextUsage({ detail: "summary" }),
+          catch: (cause) => queryRunnerError(cause, "getContextUsage"),
+        }),
         // The summary answers from the last response and local estimates, without API calls.
         autoCompactThreshold: Effect.tryPromise({
           try: () => queryRuntime.getContextUsage({ detail: "summary" }),
@@ -17591,6 +17596,28 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             ),
           reportsSteerAcceptance: true,
           steerTurn,
+          loadedContext: Effect.fn("ClaudeAdapter.loadedContext")(function* ({ providerThread }) {
+            const liveQuery = yield* liveQueryForThread(providerThread);
+            if (liveQuery.query.contextUsage === undefined) {
+              return yield* new ProviderAdapter.ProviderAdapterProtocolError({
+                driver: CLAUDE_PROVIDER,
+                detail: "This Claude session cannot report its context",
+              });
+            }
+            return claudeLoadedContext(
+              yield* liveQuery.query.contextUsage.pipe(
+                Effect.timeout("10 seconds"),
+                Effect.mapError(
+                  (cause) =>
+                    new ProviderAdapter.ProviderAdapterProtocolError({
+                      driver: CLAUDE_PROVIDER,
+                      detail: "Claude did not report its context",
+                      cause,
+                    }),
+                ),
+              ),
+            );
+          }),
           mcpApps: {
             listTools: Effect.fn("ClaudeAdapter.listMcpTools")(function* ({
               providerThread,

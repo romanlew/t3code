@@ -34,6 +34,7 @@ export type ThreadActionMenuId =
   | "copy-branch"
   | "copy-thread"
   | "copy-thread-id"
+  | "analyze-context"
   | "archive"
   | "delete";
 
@@ -176,6 +177,7 @@ export function threadActionRequiresOperate(action: ThreadActionMenuId): boolean
     "copy-branch",
     "copy-thread",
     "copy-thread-id",
+    "analyze-context",
   ].includes(action);
 }
 
@@ -507,6 +509,7 @@ export function buildSidebarThreadMenuItems(
         },
         handOff,
       ),
+      { id: "analyze-context", label: resolve(msg("Analyze context")) },
       { id: "copy-thread", label: resolve(msg("Copy link")) },
       {
         id: "copy",
@@ -681,11 +684,12 @@ export function buildThreadActionMenuItems(
         ]
       : []),
     {
-      id: "copy-thread",
-      label: resolve(msg("Copy link")),
-      icon: "message-square",
+      id: "analyze-context",
+      label: resolve(msg("Analyze context")),
+      icon: "scan-search",
       separatorBefore: true,
     },
+    { id: "copy-thread", label: resolve(msg("Copy link")), icon: "message-square" },
     {
       id: "copy",
       label: resolve(msg({ context: "submenu of other things to copy" })`Copy other`),

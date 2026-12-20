@@ -6267,6 +6267,7 @@
   "c239ef746faef305": "다른 앱에서 T3 Code 사용(MCP)",
   "c4a57796810f295b": "워크플로 열기",
   "cb786d50180baabf": "사용량 열기",
+  "2c41a0a6a84610ed": "Open context audit",
   "43bf8f748f083289": "다음 작업 영역으로 포커스 이동",
   "b67bb846c01caafa": "이전 작업 영역으로 포커스 이동",
   "534ca1f3a56c84db": "설정 열기",
@@ -7841,7 +7842,15 @@
       "plural",
       {
         "other": [
-          ["term", "select", { "cr": "변경 요청", "mr": "병합 요청", "other": "풀 리퀘스트" }],
+          [
+            "term",
+            "select",
+            {
+              "cr": "변경 요청",
+              "mr": "병합 요청",
+              "other": "풀 리퀘스트"
+            }
+          ],
           " ",
           ["count"],
           "개"
@@ -10093,7 +10102,19 @@
   "0424f7ef1bbd30f8": "한도",
   "4dd4656ecbf1e048": "설정",
   "f70dcd91536eb023": "컨텍스트 창",
+  "cff21c0c6c4cc635": ["Context: ", ["used"], " of ", ["max"], " tokens. Analyze context"],
   "000eb0d8ff801e9b": "컨텍스트",
+  "beb7b455139e370a": [
+    ["files"],
+    " instruction files · ",
+    ["servers"],
+    " MCP servers · ",
+    ["skills"],
+    " skills · ",
+    ["agents"],
+    " agents"
+  ],
+  "09cdd20ef79e5ff3": "Less",
   "0f31682a17c49180": [["used"], "% 사용됨"],
   "dd447f5d45485234": ["토큰 ", ["usedTokens"], "개 사용됨"],
   "a082cfba804653ff": ["컨텍스트: ", ["used"], "% 사용됨"],
@@ -10719,6 +10740,7 @@
   "89b47ad6c14843e3": "서버",
   "bc3eb65b3b8e1dd9": "계보",
   "ae019410a77801db": "에이전트 작업",
+  "ff39ee1110980110": "Secrets alert",
   "8adb8d5bf0dd8021": "머신 부하",
   "65ffeb57c792abf4": "계보 및 사이드 채팅",
   "be81ceabbb653b72": [["label"], " 편집 중"],
@@ -12488,6 +12510,7 @@
   ],
   "c58ba8b3cb30b7ea": "프로젝트와 해당 스레드 가져오기",
   "acb2dde56f6e0bf1": "숨기기",
+  "ed0e83be5c4c238b": "Show",
   "cd12ee95288b3b73": [
     [
       "count",
@@ -12889,9 +12912,15 @@
   "3e42814d5a07cf27": "연결",
   "2fa87a620c5db1e0": "풀 리퀘스트 연결",
   "d623762e04508b76": [
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     " 님이 ",
-    { "i": 2, "v": "v" },
+    {
+      "i": 2,
+      "v": "v"
+    },
     "(으)로 병합하려고 합니다"
   ],
   "0c29d9cc83d6b7a4": "관리자 액세스를 저장할 수 없습니다",
@@ -14440,7 +14469,14 @@
   "90084d8fffa782d8": "내가 연결함",
   "d7ed527e069220cf": "이 스레드에서 생성됨",
   "8f6d43742110dd63": "에이전트가 연결함",
-  "a3d03da7c8b9912e": [{ "i": 1, "v": "v" }, " ", "연결됨"],
+  "a3d03da7c8b9912e": [
+    {
+      "i": 1,
+      "v": "v"
+    },
+    " ",
+    "연결됨"
+  ],
   "3b86a20ad2f01d95": "스택에서 발견됨",
   "edd5611a96a67013": "무시됨",
   "3d6039f3e56f6448": "호스트 상태 대기 중",
@@ -14472,8 +14508,24 @@
   "4b45e056cfaefaf6": "스레드에서 제외",
   "5f029a6440de2840": "연결된 항목을 사용할 수 없음",
   "f4c3f09d10b451b3": "스레드의 환경을 사용할 수 없습니다.",
-  "d2645d42c8609ac7": [["count", "plural", { "other": [["count"], "개 연결됨"] }]],
-  "5b244ccb8a5d771e": [["count", "plural", { "other": [["count"], "개 열림"] }]],
+  "d2645d42c8609ac7": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 연결됨"]
+      }
+    ]
+  ],
+  "5b244ccb8a5d771e": [
+    [
+      "count",
+      "plural",
+      {
+        "other": [["count"], "개 열림"]
+      }
+    ]
+  ],
   "106c1bf3308a8c33": "지켜보는 중: 검사가 끝나거나, 누군가 댓글을 달거나, 브랜치가 충돌하면 에이전트가 깨어납니다",
   "15a560968264b0ed": "열기",
   "a4e0e1e0bad3dcd8": "연결된 풀 리퀘스트 없음",
@@ -15120,7 +15172,15 @@
   "e05df18a60c4310e": "공유 정책",
   "1a242d5421628927": "구독한 간격이 도래한 후 백그라운드 작업 실행 여부를 제어합니다.",
   "77fdf9a4e5c0285d": "백그라운드에서 원격 브랜치 상태를 새로 고칩니다.",
-  "f611fca39aa67e8f": [["count", "plural", { "other": "초" }]],
+  "f611fca39aa67e8f": [
+    [
+      "count",
+      "plural",
+      {
+        "other": "초"
+      }
+    ]
+  ],
   "ec045fc4902f8611": "제공자 상태 확인 간격",
   "bae66b38e31db722": "제공자 사용 가능 여부, 버전, 인증 상태를 새로 고칩니다. 모델 카탈로그 업데이트는 제공자 업데이트 확인을 따릅니다.",
   "4105164e21ea3baf": "호스트 전원 모니터",
@@ -15394,6 +15454,23 @@
   "3dd684fce2f7fd48": "받아쓰기 모델 검색",
   "d6a83a50104ff552": "이 변경 사항을 저장할 수 없습니다. 연결을 확인하고 다시 시도하세요.",
   "e1a304bf7c2b8eb1": "API 키",
+  "cb69189856162426": "Private key",
+  "fb7329513355c258": "Crypto wallet",
+  "ce15754fac97f851": "Credential",
+  "b5eef4136cbfee6a": "output of",
+  "9ea3e670b40596fd": "input of",
+  "dc9c61a5005a31ba": "likely",
+  "b8a476b047eed214": "High",
+  "1385dbf1d12edecf": "Medium",
+  "864a3c4e018e6a72": "Low",
+  "5ae805cb094ad4c7": ["Nothing suspicious in ", ["count"], " sources."],
+  "526e52be408868f1": [["found"], " found in ", ["count"], " sources."],
+  "52d97371e5fb0f09": [["count"], " older sources were not read."],
+  "5d08e158ed1aff00": ["Read by ", ["model"], "."],
+  "e398ffac9e373fe3": "Context",
+  "49fa7ca2cf1db518": "Could not read the context",
+  "45abbabdaa7b6690": "No open threads",
+  "c30239681f1372df": "Right-click a thread and choose Analyze context to see what it has loaded.",
   "4c5ece9751576cc4": [["company"], " API 키"],
   "0dc44541671c825b": [["company"], " API 키 참조"],
   "3bb51add3e84fb82": "API 키 입력",
@@ -15443,6 +15520,8 @@
   ],
   "d7acad5dde4c1d1b": "API 키를 확인하는 중…",
   "8257030da7a4ad4e": "모델",
+  "d4a2b09f7c3e0836": "Claude or an API key model. Agents that keep their tools are not offered.",
+  "53cf344aa0c1bade": "Add a Claude provider or an API key model in Settings.",
   "e3202f9db28aaf1c": [
     {
       "i": 1,
@@ -15864,6 +15943,8 @@
   "73dca59d0f6bef83": "실패",
   "fb297f2e39e7f83f": "선택한 각 환경에서 연결되었거나 이미 로컬에서 사용할 수 있습니다.",
   "cbc8c349c33c0b8b": "더 보기",
+  "5d466d1f1110099e": "Secrets in this thread's tool output",
+  "4d76c55c33a91e34": [["count"], " more"],
   "53a7e2c8c19a08f3": "제거",
   "a111e8475a8d7c76": "로컬 시뮬레이터",
   "636d82a780b3cda2": "각 환경의 머신에 설치된 시뮬레이터와 에뮬레이터입니다.",
@@ -19460,6 +19541,34 @@
   "e0b808b15d869b20": "검색 일치 항목",
   "4afab85ec995a8cb": "현재 일치 항목",
   "5933fca88a9e6e44": "컨텍스트",
+  "131e4f9b05c68c69": "Context breadcrumb",
+  "fafcf022ae34940d": "Scan again",
+  "61b86e483c0be251": "Open threads",
+  "75217868bc3ea93a": "Each thread that is not settled, with what its agent has loaded.",
+  "d718c35bf6f15366": "The screening did not finish.",
+  "519831e4595c4864": "Hidden instructions",
+  "e4b574f110714b7b": "A model reads this thread's instruction files and recent tool output and points out text that tries to instruct the agent. It runs without tools, so it can only report. Secrets are removed first.",
+  "36903c8bbdcccf72": "Screen",
+  "b4d37ef97d738356": "This agent does not report what it has loaded",
+  "37026d10595d76dc": "The agent did not answer",
+  "ae987b51bcfc1943": "No running agent session",
+  "3f53f75f7c35248d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " secret"],
+        "other": [["count"], " secrets"]
+      }
+    ]
+  ],
+  "aae7797e0fc05e2d": "Loaded by the agent",
+  "28e3bd5474ce6b7a": "What sits in the context before the first message.",
+  "7f858cc82c3285f8": [["count"], " more not shown"],
+  "4a245d66eb271baf": ["of ", ["max"], " tokens · ", ["share"], " used"],
+  "de66d601956b4c48": "Screening…",
+  "e7494b5bbc467058": "Screen again",
+  "dafeeedb44ded75d": "Instruction files",
   "a304b478ac9d5bd6": "사이드바 배경",
   "93bcc448d9f131d0": "사이드바 컨트롤",
   "5351d8c32e601f49": "사이드바 선택 항목",
@@ -19688,6 +19797,16 @@
   "c8d5543577ecec87": "스레드 제목 지침 기본값으로 재설정",
   "4a1a459e284d0d3e": "제목은 몇 단어로 작성하세요. 주요 주제로 시작하세요.",
   "66029954dc3532cb": "MCP 서버",
+  "fdc1d111c1e2d0b6": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " tool"],
+        "other": [["count"], " tools"]
+      }
+    ]
+  ],
   "1ed037385c0ab77b": "이 프로젝트의 서버",
   "c05d6d0dace18dc4": "이 프로젝트에서 작업하는 에이전트만 받습니다.",
   "a9a28873cfcc18bd": "이 서버들은 환경 전체에 적용됩니다. 변경하려면 모든 프로젝트를 선택하세요.",
@@ -20150,6 +20269,7 @@
   "d539069ef50b4453": "소스 제어 및 이슈",
   "e3c934558953f8ae": "공유 및 액세스",
   "cb42df13dee0dc91": "시크릿",
+  "87dfdc3844299733": "Keys and credentials seen in this thread's commands and tool output. Values stay masked.",
   "bc8eac5a8919c85d": "유지 관리",
   "65be55ab7a5695a0": "실험 기능",
   "b9048fe222bb7936": "정보",
@@ -21499,6 +21619,7 @@
   "b64bad46b0393fcc": "실행 읽기",
   "8779da9f65deb1b4": "필터",
   "115c69de3202f664": "열기",
+  "9452247c7b0f7d14": "None found",
   "a7cada74ffde72c4": [
     [
       "count",
@@ -22315,6 +22436,7 @@
   "1d0c0c1419decff5": "고정",
   "aefb74928bd5de6a": "정리",
   "4412f47232ce48f8": "넘기기",
+  "229f7aea82ba6abb": "Analyze context",
   "5ca008b1629ffacb": ["풀 리퀘스트: ", ["count"]],
   "41c31c6ea26aba37": "분류",
   "cdba86ce40c29852": "전달",
@@ -22379,8 +22501,24 @@
   "f98a3eced4876b0c": "취미와 생활",
   "99787fcc8906b220": "이모지",
   "9f218771174cc38d": "모노그램",
-  "d181b3bad4079daa": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건을 작성함"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "other": ["T3 피드백 ", ["count"], "건 작성 시도"] }]],
+  "d181b3bad4079daa": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건을 작성함"]
+      }
+    ]
+  ],
+  "e7c9da1231bedb7a": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 피드백 ", ["count"], "건 작성 시도"]
+      }
+    ]
+  ],
   "99d5c1ebf7b55fa5": [
     [
       "status",
@@ -22395,8 +22533,24 @@
       }
     ]
   ],
-  "7691b8f075264bbf": [["count", "plural", { "other": ["T3 도구 ", ["count"], "회 검색함"] }]],
-  "8da6d26f2524bdc3": [["count", "plural", { "other": ["T3 도구 검색 ", ["count"], "회 시도"] }]],
+  "7691b8f075264bbf": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 ", ["count"], "회 검색함"]
+      }
+    ]
+  ],
+  "8da6d26f2524bdc3": [
+    [
+      "count",
+      "plural",
+      {
+        "other": ["T3 도구 검색 ", ["count"], "회 시도"]
+      }
+    ]
+  ],
   "0bbbf11cb77ddc50": [
     [
       "status",
@@ -22470,8 +22624,21 @@
   "a0a40e4f3b7652dd": [["label"], " 항목"],
   "6bfbb7478e35f0f6": "사전",
   "08af79b31299d04c": [
-    { "t": "span", "i": 2, "c": [{ "i": 3, "v": "v" }, "을(를) 통한 "] },
-    { "i": 1, "v": "v" }
+    {
+      "t": "span",
+      "i": 2,
+      "c": [
+        {
+          "i": 3,
+          "v": "v"
+        },
+        "을(를) 통한 "
+      ]
+    },
+    {
+      "i": 1,
+      "v": "v"
+    }
   ],
   "1d39176684bf17b3": "스킬 지침을 삽입하지 못했습니다. 완전하고 읽을 수 있는 로컬 스킬 파일을 선택하세요.",
   "c626556267b04869": "받아쓰기 내용이 전송되지 않았습니다. 원래 초안에서 키를 안전하게 저장하거나 삭제한 후 다시 보내세요.",
@@ -22494,11 +22661,21 @@
     " 소유자 설정을 따릅니다."
   ],
   "a21254b9f28477f8": [["repository"], "에 대한 ", ["label"], " 계정"],
-  "ee6b90e6f14ca6b5": ["기본값(", { "t": "RedactedLogin", "i": 1 }, ")"],
+  "ee6b90e6f14ca6b5": [
+    "기본값(",
+    {
+      "t": "RedactedLogin",
+      "i": 1
+    },
+    ")"
+  ],
   "affaa9baf4210546": "기본값",
   "9074ac3bf0bf490a": [
     "이 로그인이 더 이상 로그인되어 있지 않아 ",
-    { "i": 1, "v": "v" },
+    {
+      "i": 1,
+      "v": "v"
+    },
     "은(는) 기본 계정을 사용합니다."
   ],
   "4e1b110c75783939": "재정의 해제",

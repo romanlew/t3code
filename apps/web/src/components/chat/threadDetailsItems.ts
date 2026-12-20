@@ -32,6 +32,13 @@ export const THREAD_DETAILS_ITEMS = [
   { id: "usage", label: msg("Usage limits"), defaultVisible: false },
   { id: "context", label: msg("Context window"), defaultVisible: false },
   {
+    id: "secrets",
+    label: msg({
+      context: "thread details item: warning that credentials were found",
+    })`Secrets alert`,
+    defaultVisible: true,
+  },
+  {
     id: "machineLoad",
     label: msg({ context: "thread details item: CPU, memory and disk use" })`Machine load`,
     defaultVisible: false,

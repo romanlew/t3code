@@ -444,6 +444,13 @@ import {
   ProviderConsumeResetCreditInput,
   ProviderConsumeResetCreditResult,
 } from "./providerUsageLimits.ts";
+import {
+  ContextAuditError,
+  ContextAuditOverview,
+  ContextAuditOverviewInput,
+  ContextAuditScreenInput,
+  ContextAuditScreenResult,
+} from "./contextAudit.ts";
 import { UsagePricing, UsageReadError, UsageSummary, UsageSummaryInput } from "./usage.ts";
 import {
   StorageCleanupReport,
@@ -701,6 +708,8 @@ export const WS_METHODS = {
   serverSignalProcess: "server.signalProcess",
   serverReportClientActivity: "server.reportClientActivity",
   serverGetUsageSummary: "server.getUsageSummary",
+  serverGetContextAudit: "server.getContextAudit",
+  serverScreenContextInstructions: "server.screenContextInstructions",
   serverRefreshUsageRates: "server.refreshUsageRates",
 
   workflowsSubscribe: "workflows.subscribe",
@@ -1341,6 +1350,18 @@ const WsServerPrepareTriageRpc = Rpc.make(WS_METHODS.serverPrepareTriage, {
   payload: ServerPrepareTriageInput,
   success: ServerPrepareTriageResult,
   error: Schema.Union([ServerPrepareTriageError, EnvironmentAuthorizationError]),
+});
+
+const WsServerGetContextAuditRpc = Rpc.make(WS_METHODS.serverGetContextAudit, {
+  payload: ContextAuditOverviewInput,
+  success: ContextAuditOverview,
+  error: Schema.Union([EnvironmentAuthorizationError, ContextAuditError]),
+});
+
+const WsServerScreenContextInstructionsRpc = Rpc.make(WS_METHODS.serverScreenContextInstructions, {
+  payload: ContextAuditScreenInput,
+  success: ContextAuditScreenResult,
+  error: Schema.Union([EnvironmentAuthorizationError, ContextAuditError]),
 });
 
 const WsServerGetUsageSummaryRpc = Rpc.make(WS_METHODS.serverGetUsageSummary, {
@@ -2864,6 +2885,8 @@ export const WsRpcGroup = RpcGroup.make(
   WsServerListTextGeneratorModelsRpc,
   WsServerPrepareTriageRpc,
   WsServerGetUsageSummaryRpc,
+  WsServerGetContextAuditRpc,
+  WsServerScreenContextInstructionsRpc,
   WsServerRefreshUsageRatesRpc,
   WsServerSignalProcessRpc,
   WsWorkflowsSubscribeRpc,

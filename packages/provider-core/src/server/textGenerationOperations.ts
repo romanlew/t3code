@@ -20,6 +20,21 @@ import {
   sanitizeThreadTitle,
 } from "./textGenerationUtils.ts";
 
+export const InstructionScreeningOutput = Schema.Struct({
+  findings: Schema.Array(
+    Schema.Struct({
+      source: Schema.Int,
+      severity: Schema.Literals(["high", "medium", "low"]),
+      category: Schema.String,
+      excerpt: Schema.String,
+      reason: Schema.String,
+    }),
+  ),
+});
+
+const INSTRUCTION_SCREENING_JSON_REPLY_INSTRUCTION =
+  'Return only a JSON object with a single "findings" array. Do not include Markdown fences or commentary.';
+
 export const TranscriptionPostProcessingOutput = Schema.Struct({ transcription: Schema.String });
 
 // Only for runners that decode JSON from plain text: with an enforced schema, also asking for
@@ -125,6 +140,8 @@ export function fromRunner(
     readonly timesResponse?: boolean;
     /** The runner makes the model reply in `outputSchema`, so prompts need not ask for JSON. */
     readonly enforcesOutputSchema?: boolean;
+    /** The runner gives the model no tools, so text it reads cannot make it act. */
+    readonly toolFree?: boolean;
   },
 ): ProviderTextGeneration {
   const run: Runner = options?.timesResponse
@@ -232,6 +249,27 @@ export function fromRunner(
       });
     });
 
+  const screenInstructions: ProviderTextGeneration["screenInstructions"] = Effect.fn(
+    `${name}.screenInstructions`,
+  )(function* (input) {
+    if (options?.toolFree !== true) {
+      return yield* new TextGenerationError({
+        operation: "screenInstructions",
+        detail:
+          "This model's provider cannot run without tools, so it does not screen untrusted text. Choose a Claude or API key model for text generation.",
+      });
+    }
+    return yield* run({
+      operation: "screenInstructions",
+      cwd: input.cwd,
+      prompt: options?.enforcesOutputSchema
+        ? input.prompt
+        : `${input.prompt}\n\n${INSTRUCTION_SCREENING_JSON_REPLY_INSTRUCTION}`,
+      outputSchema: InstructionScreeningOutput,
+      modelSelection: input.modelSelection,
+    });
+  });
+
   const generateReviewGuide: ProviderTextGeneration["generateReviewGuide"] = Effect.fn(
     `${name}.generateReviewGuide`,
   )(function* (input) {
@@ -251,5 +289,6 @@ export function fromRunner(
     generateThreadTitle,
     generateReviewGuide,
     generateTranscriptionPostProcessing,
+    screenInstructions,
   } satisfies ProviderTextGeneration;
 }

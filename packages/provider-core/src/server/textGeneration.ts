@@ -121,7 +121,29 @@ export interface TranscriptionPostProcessingResult {
   transcription: string;
 }
 
+export interface InstructionScreeningInput {
+  cwd: string;
+  /** The whole request, with the text under review quoted as numbered sources. */
+  prompt: string;
+  modelSelection: ModelSelection;
+}
+
+export interface InstructionScreeningResult {
+  findings: ReadonlyArray<{
+    readonly source: number;
+    readonly severity: "high" | "medium" | "low";
+    readonly category: string;
+    readonly excerpt: string;
+    readonly reason: string;
+  }>;
+}
+
 export interface ProviderTextGeneration {
+  /** Reads quoted text for instructions aimed at an agent. The model gets no tools. */
+  readonly screenInstructions: (
+    input: InstructionScreeningInput,
+  ) => Effect.Effect<InstructionScreeningResult, TextGenerationError>;
+
   readonly generateTranscriptionPostProcessing: (
     input: TranscriptionPostProcessingInput,
   ) => Effect.Effect<TranscriptionPostProcessingResult, TextGenerationError>;

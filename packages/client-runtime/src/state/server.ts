@@ -84,6 +84,7 @@ import type { M } from "gt-i18n";
 import { bumpMcpGatewayRevision, mcpGatewayRevision } from "./mcpGatewayRevision.ts";
 
 import * as EnvironmentServers from "./environmentServers.ts";
+import type { EnvironmentShellState } from "./shell.ts";
 import {
   EMPTY_SERVER_LIFECYCLE_STATE,
   type EnvironmentServerLifecycleState,
@@ -1024,8 +1025,13 @@ export function createServerEnvironmentAtoms<R, E>(
     ) => Atom.Atom<ServerConfig | null>;
     /** Machine refresh replies carry no providers; the config stream already delivers them. */
     readonly omitRefreshedProviders?: boolean;
+    /** Rescans one thread's secrets when its run starts or ends; without it, only on each open. */
+    readonly shellState?: (
+      environmentId: EnvironmentId,
+    ) => Atom.Atom<Pick<EnvironmentShellState, "snapshot">>;
   },
 ) {
+  const shellState = options.shellState;
   const configScheduler = createAtomCommandScheduler();
   const updateScheduler = createAtomCommandScheduler();
   // A manual Refresh holds its own query's reads until new rates land, then forces them past the
@@ -1523,6 +1529,27 @@ export function createServerEnvironmentAtoms<R, E>(
     threadGroupsEnabledAtom,
     usageModelFilterAtom,
     providersValueAtom,
+    /** What each unsettled thread has loaded and the secrets seen in it; read again on every open. */
+    contextAudit: createEnvironmentRpcQueryAtomFamily(runtime, {
+      label: "environment-data:server:context-audit",
+      tag: WS_METHODS.serverGetContextAudit,
+      staleTimeMs: 0,
+      refreshTrigger: ({ environmentId, input: { threadId } }) => {
+        if (shellState === undefined || threadId === undefined) return undefined;
+        const state = shellState(environmentId);
+        return Atom.make((get) => {
+          const thread = Option.getOrUndefined(get(state).snapshot)?.threads.find(
+            (candidate) => candidate.id === threadId,
+          );
+          return `${thread?.latestRunId}:${thread?.activeRunId}:${thread?.latestRunCompletedAt}`;
+        });
+      },
+    }),
+    screenContextInstructions: createEnvironmentRpcCommand(runtime, {
+      label: "environment-data:server:screen-context-instructions",
+      tag: WS_METHODS.serverScreenContextInstructions,
+      concurrency: { mode: "singleFlight", key: ({ input }) => input.threadId },
+    }),
     /** A thread's MCP servers and skills; `enabled` reads its overrides as of the last fetch. */
     toolsList: createEnvironmentRpcQueryAtomFamily(runtime, {
       label: "environment-data:server:tools-list",

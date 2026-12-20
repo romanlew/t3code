@@ -395,6 +395,14 @@ export const makeMuseTextGeneration = Effect.fn("makeMuseTextGeneration")(functi
         modelSelection: input.modelSelection,
       });
     });
+  const screenInstructions: ProviderTextGeneration["screenInstructions"] = () =>
+    Effect.fail(
+      new TextGenerationError({
+        operation: "screenInstructions",
+        detail:
+          "Muse Code cannot run a model without tools, so it does not screen untrusted text. Choose a Claude or API key model for text generation.",
+      }),
+    );
   const generateReviewGuide: ProviderTextGeneration["generateReviewGuide"] = () =>
     Effect.fail(investigationUnsupported("generateReviewGuide", "Muse Code"));
   return {
@@ -404,5 +412,6 @@ export const makeMuseTextGeneration = Effect.fn("makeMuseTextGeneration")(functi
     generateThreadTitle,
     generateReviewGuide,
     generateTranscriptionPostProcessing,
+    screenInstructions,
   } satisfies ProviderTextGeneration;
 });

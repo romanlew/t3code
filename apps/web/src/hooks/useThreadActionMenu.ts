@@ -387,6 +387,12 @@ export function useThreadActionMenu(input: {
         case "copy-thread-id":
           copyThreadIdToClipboard(thread.id, { threadId: thread.id });
           return;
+        case "analyze-context":
+          void router.navigate({
+            to: "/context",
+            search: { environment: threadRef.environmentId, thread: thread.id },
+          });
+          return;
         case "archive": {
           if (confirmThreadArchive) {
             const confirmed = await settlePromise(() =>

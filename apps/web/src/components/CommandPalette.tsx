@@ -67,6 +67,7 @@ import {
   BotIcon,
   BugIcon,
   ChartNoAxesColumnIcon,
+  ScanSearchIcon,
   CheckIcon,
   ChevronRightIcon,
   CornerLeftUpIcon,
@@ -2126,6 +2127,17 @@ function OpenCommandPaletteDialog(props: {
     shortcutCommand: "usage.open",
     run: async () => {
       await navigate({ to: "/usage" });
+    },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:context-audit",
+    searchTerms: ["context", "audit", "secrets", "loaded", "instructions", "injection", "security"],
+    title: gt`Open context audit`,
+    icon: <ScanSearchIcon className={ITEM_ICON_CLASS} />,
+    run: async () => {
+      await navigate({ to: "/context" });
     },
   });
 
